@@ -9,6 +9,15 @@
   <meta property="og:locale" content="vi_VN">
   <meta property="og:title" content="Giáng Sinh An Lành — Gửi Hứa Thị Thanh Hoa">
   <meta property="og:description" content="Một món quà Giáng Sinh nhỏ PandaLee gửi tới Hứa Thị Thanh Hoa.">
+  <!-- Ảnh xem trước khi chia sẻ link (Zalo/Facebook/Messenger).
+       Sau khi deploy GitHub Pages, đổi content thành URL đầy đủ dạng:
+       https://<tài-khoản>.github.io/<tên-repo>/og-preview.jpg -->
+  <meta property="og:image" content="og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Thiệp Giáng Sinh An Lành gửi Hứa Thị Thanh Hoa">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="og-preview.jpg">
   <title>Giáng Sinh An Lành — Gửi Hứa Thị Thanh Hoa</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23061b15'/%3E%3Cpath d='M12 2l2.6 6 6.4.7-4.8 4.3 1.4 6.4L12 16.2 6.4 19.4 7.8 13 3 8.7 9.4 8z' fill='%23f2c96f'/%3E%3C/svg%3E">
 
@@ -1899,20 +1908,21 @@
       //    - Ảnh nằm cùng thư mục với index.html; thêm/bớt ảnh tại đây (src là tên file),
       //      caption để "" nếu không muốn chú thích dưới ảnh.
       photos: [
-        { src: "610983200_1413475763643211_8712007612651617026_n.jpg", caption: "" },
-        { src: "660059057_1486720022985451_1116974270241382604_n.jpg", caption: "" },
-        { src: "661682030_1486711616319625_4186516288668743145_n.jpg", caption: "" },
-        { src: "686958149_1510478757276244_3988790601564095358_n.jpg", caption: "" },
-        { src: "688476942_1510481727275947_7712018015335085570_n.jpg", caption: "" },
-        { src: "701242293_1522707829386670_3256522122162629873_n.jpg", caption: "" },
-        { src: "830445008_1639443004379818_3525945694482705928_n.jpg", caption: "" }
+        { src: "anh-1.jpg", caption: "" },
+        { src: "anh-2.jpg", caption: "" },
+        { src: "anh-3.jpg", caption: "" },
+        { src: "anh-4.jpg", caption: "" },
+        { src: "anh-5.jpg", caption: "" },
+        { src: "anh-6.jpg", caption: "" },
+        { src: "anh-7.jpg", caption: "" }
       ],
 
-      // 6) NHẠC NỀN — phát đúng lúc ảnh bắt đầu bay sau khi đọc xong thư.
+      // 6) NHẠC NỀN — phát ngay khi mở web (và tiếp tục chạy xuyên suốt thiệp/ảnh bay).
       //    - Để trống "" => trang tự chơi "Jingle Bells" bằng hộp nhạc Web Audio (không cần file),
-      //      nhạc phát ngay từ lúc bấm hộp quà.
-      //    - Có điền tên file/đường link MP3 => file đó sẽ phát khi ảnh hiện ra.
-      musicUrl: "Chờ Chút x Chẳng Giống Giáng Sinh x Track 06 x Nơi Này Có Anh x In Love - YouTube.mp3"
+      //      nhạc phát từ lúc bấm hộp quà.
+      //    - Có điền tên file/đường link MP3 => file đó phát ngay khi trang tải (nếu trình duyệt
+      //      chặn tự phát thì sẽ phát ở cú chạm/bấm đầu tiên).
+      musicUrl: "nhac-giang-sinh.mp3"
     };
     /* ================= HẾT PHẦN NỘI DUNG CẦN CHỈNH ================= */
 
@@ -2493,8 +2503,8 @@
       giftBtn.disabled = true;
       giftBtn.classList.add('opening');
 
-      // Nhạc synth thì phát ngay trong cú click. File nhạc thì chờ đến lúc ảnh hiện mới phát (xem startPhotoFlight),
-      // tại đây phát thử tắt tiếng để trình duyệt nạp file và cho phép phát về sau.
+      // Nhạc đã phát từ lúc mở web thì thôi. Nếu trình duyệt chặn tự phát và cú chạm này chưa kịp bật nhạc
+      // thì phát thử tắt tiếng để trình duyệt cho phép phát về sau.
       if (!musicTouched && !wantsMusic) {
         if (CONFIG.musicUrl) {
           audio.muted = true;
@@ -2703,7 +2713,8 @@
       flightCenter.hidden = false;
       requestAnimationFrame(() => flightCenter.classList.add('show'));
 
-      // Nhạc chỉ mở khi ảnh đã hiện quanh màn hình và tên ở giữa hiện hẳn (hết ~0,9s fade-in),
+      // Dự phòng: nếu lúc mở web nhạc bị trình duyệt chặn và chưa được bật lại, thì mở nhạc
+      // khi ảnh đã hiện quanh màn hình và tên ở giữa hiện hẳn (hết ~0,9s fade-in),
       // trừ khi người dùng đã chủ động tắt nhạc trước đó.
       const musicRun = foldRun;
       window.setTimeout(() => {
@@ -2991,6 +3002,11 @@
     resizeFxCanvas();
     initSnow();
     paintMusic(false);
+
+    // Nạp trước toàn bộ ảnh ngay lúc mở web để cảnh ảnh bay hiện ra mượt, không bị nảy hình
+    if (Array.isArray(CONFIG.photos)) {
+      CONFIG.photos.forEach((p) => { if (p && p.src) new Image().src = p.src; });
+    }
 
     // Mở web là nhạc mở ngay: thử phát file nhạc từ lúc trang tải.
     // Trình duyệt thường chặn tự phát có tiếng khi chưa có tương tác,
